@@ -1,0 +1,26 @@
+name: Helper exe
+# Builds ra-helper.exe (the laptop program for remote access) with PyInstaller on Windows. Run it from the Actions tab: "Helper exe" > Run workflow.
+# Download the artifact "ra-helper-exe", unzip it and put ra-helper.exe next to central.js on the server (or in its data folder).
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          pip install pyinstaller
+          pyinstaller --onefile --console --name ra-helper ra-helper.py
+      - name: Smoke test (no session file: must say so and not crash)
+        shell: cmd
+        run: |
+          echo.| dist\ra-helper.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ra-helper-exe
+          path: dist/ra-helper.exe
+          
